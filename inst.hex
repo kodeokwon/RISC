@@ -1,0 +1,45 @@
+// Test Program for RISC Toy & Custom IP
+// 1. Basic ALU & RegFile
+7040000A // MOVI r1, 10
+70800014 // MOVI r2, 20
+00C21000 // ADD r3, r1, r2 (r3=30)
+98C00010 // ST r3, 0x10 (M[16]=30)
+A91F0010 // LD r4, 0x10 (r4=30)
+
+// 2. Custom IP Test (MAC)
+// Setup Data in Memory
+// M[20] = 2, M[24] = 3 (2*3=6)
+// M[28] = 4, M[32] = 5 (4*5=20)
+// Total Acc = 26
+71400002 // MOVI r5, 2
+995F0014 // ST r5, 20
+71400003 // MOVI r5, 3
+995F0018 // ST r5, 24
+71400004 // MOVI r5, 4
+995F001C // ST r5, 28
+71400005 // MOVI r5, 5
+995F0020 // ST r5, 32
+
+// Reset IP (CON=1)
+77C00001 // MOVI r31, 1
+00000000 // NOP (Wait for reset)
+
+// Enable IP (CON=2)
+77C00002 // MOVI r31, 2
+
+// Feed Data
+BFDF0014 // LDIP ipin, 20 (A=2)
+BFDF0018 // LDIP ipin, 24 (B=3) -> Acc=6
+BFDF001C // LDIP ipin, 28 (A=4)
+BFDF0020 // LDIP ipin, 32 (B=5) -> Acc=26
+
+// Store Result
+// Wait a bit? IP updates IPOUT continuously.
+// Disable IP (CON=0) to stop state machine? Not strictly needed if we don't feed data.
+C01F0040 // STIP ipout, 64 (M[64]=26)
+
+// Verify Result
+A99F0040 // LD r6, 64 (r6 should be 26)
+
+// Infinite Loop
+783FFFFC // J -4
